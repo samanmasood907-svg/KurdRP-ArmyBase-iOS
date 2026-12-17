@@ -1,0 +1,31 @@
+name: Build KurdRP ArmyBase iOS
+
+on:
+  push:
+    branches: [ "main" ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Compile ARM64 Dylib
+        run: |
+          clang++ -arch arm64 \
+            -isysroot $(xcrun --sdk iphoneos --show-sdk-path) \
+            -miphoneos-version-min=14.0 \
+            -dynamiclib \
+            -undefined dynamic_lookup \
+            -O2 \
+            src/ArmyBase.cpp \
+            -o KurdRP_ArmyBase.dylib
+
+      - name: Upload Dylib
+        uses: actions/upload-artifact@v4
+        with:
+          name: KurdRP_ArmyBase-iOS
+          path: KurdRP_ArmyBase.dylib
